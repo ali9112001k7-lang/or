@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#e9f1f4"><title>لوحة التارجت والمرتب</title>
+<meta name="claude:search" content="لوحة تارجت مبيعات بالعربي بتصميم زجاجي. تسجل المحقق وتشوف الفاضل على 100% والمرتب المتوقع، وتقارن ترتيب زملاء الفرع. Glass style sales target tracker and leaderboard.">
+<style>
+:root{color-scheme:light;--bg:#e9f1f4;--g:rgba(255,255,255,.42);--ln:rgba(255,255,255,.85);--tx:#1f3440;--mu:#546b77;--ac:#1f7a78;--bl:#3d8fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.6 system-ui,Tahoma,sans-serif;background:radial-gradient(circle at 95% 5%,#a9d8cf,transparent 45%),radial-gradient(circle at 0 40%,#b9cdf5,transparent 50%),radial-gradient(circle at 90% 80%,#f6d3bd,transparent 45%),radial-gradient(circle at 15% 100%,#d5c8ef,transparent 45%),var(--bg) fixed}
+main{max-width:520px;margin:auto;padding:14px}
+.c,nav,details{box-shadow:0 8px 32px rgba(31,70,100,.12),inset 0 1px 0 #fff;background:var(--g);border:1px solid var(--ln);border-radius:20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px;margin-bottom:12px}
+nav{display:flex;gap:6px;padding:6px}nav button{flex:1;border:0;background:none}nav button.on{background:var(--bl);color:#fff}
+input,button,select{font:inherit;color:var(--tx);background:var(--g);border:1px solid var(--ln);border-radius:12px;padding:6px 10px;min-width:0}
+select option{color:#000}button{cursor:pointer;min-height:40px}
+.r{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.r>span{flex:1}
+.big{font-size:52px;font-weight:700;color:var(--ac);text-align:center;line-height:1.2}.mid{text-align:center}
+.bar{height:10px;border-radius:5px;background:rgba(31,70,100,.12);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(to left,var(--bl),#6cc4a8)}
+small{color:var(--mu)}input[type=number]{width:96px}summary{cursor:pointer;font-weight:600}
+.ch{position:relative}.ch u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx)}
+footer{direction:ltr;text-align:center;color:var(--mu);font-size:14px;padding:10px 0 20px}
+</style></head><body><main>
+<nav id="nav"></nav><div id="page"></div>
+<footer>Made by Ali Mohamed Ali<br>Ras El Hekma</footer>
+</main><script>
+const K='salesDash2';
+const ITEMS=[['ga','خطوط جديدة'],['nw','محافظ النيو'],['ex','محافظ اكزست'],['pt','Points'],['pr','Premier']];
+const blank=()=>({ga:0,nw:0,ex:0,pt:0,pr:0,kyc:0});
+let s={t:{ga:106,nw:61,ex:17,pt:963,pr:1},w:{ga:50,ex:15,pt:10,pr:10,kyc:15},base:0,move:0,com:0,min:100,zero:'no',me:blank(),others:[1,2,3].map(n=>({n:'زميل '+n,...blank()}))};
+try{Object.assign(s,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const $=id=>document.getElementById(id);
+const el=(tag,p,...k)=>{const e=Object.assign(document.createElement(tag),p);e.append(...k);return e};
+const btn=(t,f,c)=>el('button',{type:'button',textContent:t,onclick:f,className:c||''});
+const bar=p=>{const i=el('i');i.style.width=Math.min(p,100)+'%';return el('div',{className:'bar'},i)};
+const over=p=>Math.max(p.nw-s.t.nw,0);
+const got=(p,k)=>k==='ex'?p.ex+over(p):p[k];
+function score(p){let cap=0,raw=0,all=0;for(const k in s.w){const r=k==='kyc'||!s.t[k]?1:got(p,k)/s.t[k],c=Math.min(r,1);cap+=(s.zero==='yes'&&c<1?0:c)*s.w[k];raw+=r*s.w[k];all+=+s.w[k]}
+ const done=ITEMS.every(([k])=>got(p,k)>=s.t[k]);
+ const f=x=>all?Math.floor(x/all*1000+1e-6)/10:0;
+ const pc=done?Math.max(f(raw),100):Math.min(f(cap),99.9);return{pc,done}}
+const left=p=>ITEMS.filter(([k])=>got(p,k)<s.t[k]).map(([k,n])=>`${n} ${s.t[k]-got(p,k)}`).join('، ');
+const num=(o,k,after)=>el('input',{type:'number',inputMode:'numeric',min:0,value:o[k],oninput:e=>{o[k]=Math.max(0,+e.target.value||0);save();after&&after()}});
+const field=(t,i)=>el('label',{className:'r'},el('span',{},t),i);
+let tab='me',armed=false;
+function me(box){const m=s.me,{pc,done}=score(m),com=(done||pc>=s.min)?Math.round(s.com*pc/100):0;
+ box.append(el('div',{className:'c mid'},el('small',{},'نسبة تحقيقك'),el('div',{className:'big'},pc+'%'),bar(pc),el('div',{},done?(pc>100?`كسرت التارجت بـ ${Math.round((pc-100)*10)/10}% 🔥`:'قفلت التارجت ✓'):`فاضلك ${Math.round((100-pc)*10)/10}% على 100%`)),
+ el('div',{className:'c mid'},el('small',{},'مرتبك المتوقع'),el('div',{className:'big'},(s.base+s.move+com).toLocaleString('en')),el('small',{},com?pc>100?`منه كوميشن ${com}، فيه ${com-s.com} زيادة فوق الـ100%`:`منه كوميشن ${com}`:'من غير كوميشن لسه')));
+ const pct=k=>s.t[k]?Math.round(got(m,k)/s.t[k]*100):100,max=Math.max(100,...ITEMS.map(([k])=>pct(k)));
+ const chart=el('div',{className:'c'},el('b',{},'الرسم البياني'),el('br'),el('small',{},'الخط الرأسي = 100%'));
+ ITEMS.forEach(([k,n])=>{const i=el('i');i.style.width=pct(k)/max*100+'%';const line=el('u');line.style.insetInlineStart=100/max*100+'%';
+  chart.append(el('div',{className:'r'},el('span',{},n),el('b',{},pct(k)+'%')),el('div',{className:'ch'},el('div',{className:'bar'},i),line))});
+ box.append(chart);
+ ITEMS.forEach(([k,n])=>{const g=got(m,k),t=s.t[k],change=v=>{m[k]=Math.max(0,v);save();draw()};
+  const i=el('input',{type:'number',inputMode:'numeric',placeholder:'اكتب أي رقم'}),val=()=>i.value===''?null:+i.value;
+  const c=el('div',{className:'c'},el('div',{className:'r'},el('span',{},el('b',{},n),el('br'),el('small',{},g<t?`فاضل ${t-g}`:g>t?`زيادة ${g-t}`:'اتقفل ✓')),el('b',{},`${g} / ${t}`),btn('+',()=>change(m[k]+1))),bar(t?g/t*100:100),
+   el('div',{className:'r'},i,btn('ضيف',()=>{if(val()!==null)change(m[k]+val())}),btn('خليه الإجمالي',()=>{if(val()!==null)change(k==='ex'?val()-over(m):val())})));
+  if(k==='nw'&&over(m))c.append(el('small',{},`الزيادة ${over(m)} متحسبة كمان في الاكزست`));
+  if(k==='ex'&&over(m))c.append(el('small',{},`مباشر ${m.ex} + من النيو ${over(m)}`));
+  box.append(c)});
+}
+function branch(){const all4=[s.me,...s.others];let cap=0,raw=0,all=0,done=true;
+ const rows=ITEMS.map(([k,n])=>{const g=all4.reduce((x,p)=>x+got(p,k),0),t=s.t[k]*4;if(g<t)done=false;return[k,n,g,t]});
+ for(const k in s.w){const row=rows.find(x=>x[0]===k),r=row&&row[3]?row[2]/row[3]:1,c=Math.min(r,1);cap+=(s.zero==='yes'&&c<1?0:c)*s.w[k];raw+=r*s.w[k];all+=+s.w[k]}
+ const f=x=>all?Math.floor(x/all*1000+1e-6)/10:0;return{rows,pc:done?Math.max(f(raw),100):Math.min(f(cap),99.9)}}
+function race(box){const top=el('div'),list=el('div'),heads=[];
+ const rank=()=>{const br=branch();top.textContent='';list.textContent='';
+  const c=el('div',{className:'c mid'},el('small',{},'الفرع وصل'),el('div',{className:'big'},br.pc+'%'),bar(br.pc));
+  br.rows.forEach(([k,n,g,t])=>c.append(el('div',{className:'r'},el('span',{},n),el('b',{},`${g} / ${t}`))));top.append(c);
+  [{...s.me,n:s.my||'أنا'},...s.others].map(p=>({p,...score(p)})).sort((a,b)=>b.pc-a.pc).forEach((x,i)=>list.append(el('div',{className:'c'},el('div',{className:'r'},el('span',{},el('b',{},`${['🥇','🥈','🥉','4'][i]} ${x.p.n}`)),el('b',{},x.pc+'%')),bar(x.pc),el('small',{},left(x.p)?'فاضل: '+left(x.p):'قفل التارجت ✓'))))};
+ const names=el('div',{className:'c'},el('b',{},'الأسماء'),field('اسمك',el('input',{value:s.my||'',placeholder:'أنا',oninput:e=>{s.my=e.target.value;save();rank()}})));
+ s.others.forEach((p,x)=>names.append(field('زميل '+(x+1),el('input',{value:p.n,oninput:e=>{p.n=e.target.value;heads[x].textContent=p.n;save();rank()}}))));
+ box.append(top,list,names,el('small',{},'أرقام زمايلك (إجمالي الشهر لحد دلوقتي):'));
+ s.others.forEach((p,x)=>{heads[x]=el('summary',{textContent:p.n});const d=el('details',{},heads[x]);
+  ITEMS.forEach(([k,n])=>d.append(field(n,num(p,k,rank))));box.append(d)});
+ rank()}
+function settings(box){const a=el('div',{className:'c'},el('b',{},'التارجت'));ITEMS.forEach(([k,n])=>a.append(field(n,num(s.t,k))));
+ const w=el('div',{className:'c'},el('b',{},'الأوزان %'));[['ga','خطوط'],['ex','اكزست'],['pt','Points'],['pr','Premier']].forEach(([k,n])=>w.append(field(n,num(s.w,k))));
+ const sel=el('select',{onchange:e=>{s.zero=e.target.value;save()}},el('option',{value:'no',textContent:'يتحسب بنسبته'}),el('option',{value:'yes',textContent:'يتصفر'}));sel.value=s.zero;
+ const p=el('div',{className:'c'},el('b',{},'المرتب'),field('الأساسي',num(s,'base')),field('بدل المواصلات',num(s,'move')),field('الكوميشن عند 100%',num(s,'com')),field('الكوميشن يبدأ من %',num(s,'min')),field('البند الناقص',sel));
+ box.append(a,w,p,btn(armed?'دوس تاني للتأكيد':'شهر جديد (تصفير المحقق للكل)',()=>{if(armed){Object.assign(s.me,blank());s.others.forEach(o=>Object.assign(o,blank()));save()}armed=!armed;draw()}))}
+const pages={me:['أنا',me],race:['المنافسة',race],set:['الإعدادات',settings]};
+function draw(){const y=scrollY,n=$('nav'),b=$('page');n.textContent='';b.textContent='';
+ for(const k in pages)n.append(btn(pages[k][0],()=>{tab=k;armed=false;draw();scrollTo(0,0)},k===tab?'on':''));
+ pages[tab][1](b);scrollTo(0,y)}
+draw();
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
